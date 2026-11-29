@@ -8,7 +8,7 @@ interface ReadMoreButtonProps {
   onToggle: () => void
 }
 
-// Expand/collapse toggle shared by the card grids (courses, blog)
+// Expand/collapse toggle shared by the card grids (projects, courses, blog)
 export default function ReadMoreButton({ isDark, ui, isExpanded, onToggle }: ReadMoreButtonProps) {
   return (
     <div data-print="hide" className="mt-12 text-center">

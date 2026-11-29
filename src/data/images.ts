@@ -9,6 +9,9 @@ import certSqlBootcamp from '../assets/cert-sql-bootcamp.webp'
 import projectTypbox from '../assets/project-typbox.webp'
 import projectTalonbox from '../assets/project-talonbox.webp'
 import projectWarbox from '../assets/project-warbox.webp'
+import projectCubeAlgs from '../assets/project-cube-algs.webp'
+import projectCheckmatebox from '../assets/project-checkmatebox.webp'
+import projectTeachloop from '../assets/project-teachloop.webp'
 import whyOurGenerationImg from '../assets/blog-why-our-generation-cannot-ignore-agi.webp'
 import whyMassesImg from '../assets/blog-why-masses-happier-without-ai.webp'
 import onExistentialCrisisImg from '../assets/blog-on-existential-crisis.webp'
@@ -32,6 +35,9 @@ export const projectImages: Record<ProjectImageKey, string> = {
   typbox: projectTypbox,
   talonbox: projectTalonbox,
   warbox: projectWarbox,
+  cubeAlgs: projectCubeAlgs,
+  checkmatebox: projectCheckmatebox,
+  teachloop: projectTeachloop,
 }
 
 // Keyed by blog post id; posts without an entry fall back to a decorative placeholder cover

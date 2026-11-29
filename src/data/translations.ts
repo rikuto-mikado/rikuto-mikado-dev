@@ -54,7 +54,7 @@ export interface CourseItem {
   verification?: string
 }
 
-export type ProjectImageKey = 'typbox' | 'talonbox' | 'warbox'
+export type ProjectImageKey = 'typbox' | 'talonbox' | 'warbox' | 'cubeAlgs' | 'checkmatebox' | 'teachloop'
 
 export interface ProjectItem {
   id: string
@@ -700,6 +700,54 @@ export const projectsData: Record<Language, ProjectItem[]> = {
       imageKey: 'warbox',
       githubUrl: 'https://github.com/rikuto-mikado/web-rts-engine',
     },
+    {
+      id: 'cube-algs',
+      title: 'Cube Algs',
+      category: 'Interactive 3D Trainer',
+      period: 'Nov 2026',
+      description:
+        'A 3D trainer for the CFOP method that covers all 119 F2L, OLL and PLL cases. Orbit the cube from any angle, play each algorithm back move by move, and drill the cases until they stick, in English or Japanese.',
+      stack: [
+        { label: 'Frontend', value: 'React 19 · TypeScript · Vite · Tailwind CSS v4' },
+        { label: '3D', value: 'Three.js · React Three Fiber · drei' },
+        { label: 'Testing', value: 'Vitest' },
+      ],
+      imageKey: 'cubeAlgs',
+      githubUrl: 'https://github.com/rikuto-mikado/cube-algs',
+      demoUrl: 'https://cube-algs.onrender.com',
+    },
+    {
+      id: 'checkmatebox',
+      title: 'CheckmateBox',
+      category: 'Interactive Study App',
+      period: 'Nov 2026',
+      description:
+        'A chess study app that teaches why the moves work: opening trees, tactical motifs and essential endgames across 99 lessons and 130 drills, with arrows and key squares on the board. Every line is checked move by move against chess.js in automated tests.',
+      stack: [
+        { label: 'Frontend', value: 'React 19 · TypeScript · Vite · Tailwind CSS v4' },
+        { label: 'Chess Logic', value: 'chess.js' },
+        { label: 'Testing', value: 'Vitest · Testing Library' },
+      ],
+      imageKey: 'checkmatebox',
+      githubUrl: 'https://github.com/rikuto-mikado/chess-playbook',
+      demoUrl: 'https://chess-playbook.onrender.com',
+    },
+    {
+      id: 'teachloop',
+      title: 'TeachLoop',
+      category: 'Real-Time Classroom App',
+      period: 'Nov 2026',
+      description:
+        'Students tap how well they understood, the whole class appears live on the teacher’s screen, and one button pairs those who got it with those who need help. No accounts: students join with a room code or a QR scan.',
+      stack: [
+        { label: 'Frontend', value: 'React 19 · TypeScript · Vite · Tailwind CSS v4 · Motion' },
+        { label: 'Backend', value: 'Django 5 · Django Channels (WebSocket) · Daphne' },
+        { label: 'Hosting', value: 'Render' },
+      ],
+      imageKey: 'teachloop',
+      githubUrl: 'https://github.com/rikuto-mikado/teachloop_dev',
+      demoUrl: 'https://teachloop-dev-frontend.onrender.com',
+    },
   ],
   ja: [
     {
@@ -750,6 +798,54 @@ export const projectsData: Record<Language, ProjectItem[]> = {
       ],
       imageKey: 'warbox',
       githubUrl: 'https://github.com/rikuto-mikado/web-rts-engine',
+    },
+    {
+      id: 'cube-algs',
+      title: 'Cube Algs',
+      category: '3D学習アプリ',
+      period: '2026年11月',
+      description:
+        'ルービックキューブのCFOP法を、F2L・OLL・PLLの全119ケースで学べる3Dトレーナー。キューブを好きな角度から眺めながら手順を一手ずつ再生し、ドリルで身につけられます。英語・日本語に対応。',
+      stack: [
+        { label: 'フロントエンド', value: 'React 19 · TypeScript · Vite · Tailwind CSS v4' },
+        { label: '3D描画', value: 'Three.js · React Three Fiber · drei' },
+        { label: 'テスト', value: 'Vitest' },
+      ],
+      imageKey: 'cubeAlgs',
+      githubUrl: 'https://github.com/rikuto-mikado/cube-algs',
+      demoUrl: 'https://cube-algs.onrender.com',
+    },
+    {
+      id: 'checkmatebox',
+      title: 'CheckmateBox',
+      category: 'チェス学習アプリ',
+      period: '2026年11月',
+      description:
+        '「なぜその手なのか」を学ぶチェス学習アプリ。オープニング・戦術・エンドゲームを99のレッスンと130のドリルで、盤上の矢印やキーマスとともに解説します。すべての手順は chess.js を使った自動テストで一手ずつ検証済みです。',
+      stack: [
+        { label: 'フロントエンド', value: 'React 19 · TypeScript · Vite · Tailwind CSS v4' },
+        { label: 'チェスロジック', value: 'chess.js' },
+        { label: 'テスト', value: 'Vitest · Testing Library' },
+      ],
+      imageKey: 'checkmatebox',
+      githubUrl: 'https://github.com/rikuto-mikado/chess-playbook',
+      demoUrl: 'https://chess-playbook.onrender.com',
+    },
+    {
+      id: 'teachloop',
+      title: 'TeachLoop',
+      category: 'リアルタイム授業支援アプリ',
+      period: '2026年11月',
+      description:
+        '生徒がワンタップで理解度を送ると、先生の画面にクラス全体の様子がリアルタイムで集まり、ボタンひとつで「わかった」生徒と「教えてほしい」生徒をペアにできます。アカウント登録は不要で、部屋番号かQRコードで参加できます。',
+      stack: [
+        { label: 'フロントエンド', value: 'React 19 · TypeScript · Vite · Tailwind CSS v4 · Motion' },
+        { label: 'バックエンド', value: 'Django 5 · Django Channels (WebSocket) · Daphne' },
+        { label: 'ホスティング', value: 'Render' },
+      ],
+      imageKey: 'teachloop',
+      githubUrl: 'https://github.com/rikuto-mikado/teachloop_dev',
+      demoUrl: 'https://teachloop-dev-frontend.onrender.com',
     },
   ],
 }

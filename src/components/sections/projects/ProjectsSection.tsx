@@ -1,7 +1,13 @@
+import { useState } from 'react'
 import { sectionPage } from '../../../data/navigation'
 import type { ProjectItem, UiText } from '../../../data/translations'
+import ReadMoreButton from '../../common/ReadMoreButton'
 import PageHead from '../../newspaper/PageHead'
+import { usePrintEdition } from '../../../hooks/usePrintEdition'
 import ProjectCard from './ProjectCard'
+
+// Two full rows of the two-column catalogue
+const INITIAL_VISIBLE_COUNT = 4
 
 interface ProjectsSectionProps {
   isDark: boolean
@@ -10,7 +16,14 @@ interface ProjectsSectionProps {
 }
 
 export default function ProjectsSection({ isDark, ui, projects }: ProjectsSectionProps) {
+  const [isExpanded, setIsExpanded] = useState(false)
+  // The print edition carries every project
+  const { isPrinting } = usePrintEdition()
   const hairline = isDark ? 'border-night-border' : 'border-cream-border'
+  // Projects are stored oldest first; show the most recent work first
+  const newestFirstProjects = [...projects].reverse()
+  const visibleProjects =
+    isExpanded || isPrinting ? newestFirstProjects : newestFirstProjects.slice(0, INITIAL_VISIBLE_COUNT)
 
   return (
     <section
@@ -33,7 +46,7 @@ export default function ProjectsSection({ isDark, ui, projects }: ProjectsSectio
         <ol
           className={`grid grid-cols-1 md:grid-cols-2 border-t-[3px] border-b border-double transition-colors duration-500 ${hairline}`}
         >
-          {projects.map((project, index) => {
+          {visibleProjects.map((project, index) => {
             const isRightColumn = index % 2 === 1
             return (
               <li
@@ -47,6 +60,15 @@ export default function ProjectsSection({ isDark, ui, projects }: ProjectsSectio
             )
           })}
         </ol>
+
+        {projects.length > INITIAL_VISIBLE_COUNT && (
+          <ReadMoreButton
+            isDark={isDark}
+            ui={ui}
+            isExpanded={isExpanded}
+            onToggle={() => setIsExpanded((prev) => !prev)}
+          />
+        )}
       </div>
     </section>
   )
