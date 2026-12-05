@@ -3,4 +3,3 @@
 export const IS_JAPANESE_AVAILABLE: boolean = true
 
 export const CONTACT_EMAIL = 'mikadorikuto@gmail.com'
-export const SITE_LOGO_SRC = '/site_icon.svg'
