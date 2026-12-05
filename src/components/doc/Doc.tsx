@@ -99,7 +99,6 @@ export function Media({ src, alt, ratio, fit = 'cover', position = 'object-cente
               decoding="async"
               className={`absolute inset-0 h-full w-full ${fit === 'contain' ? 'object-contain' : `object-cover ${position}`}`}
             />
-            <span aria-hidden="true" className="veil" />
             <span aria-hidden="true" className="vignette" />
           </>
         ) : (

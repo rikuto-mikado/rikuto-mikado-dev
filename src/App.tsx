@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import AmbientCanvas from './components/shell/AmbientCanvas'
@@ -40,7 +40,6 @@ import type { NavigateOptions, Route } from './lib/router'
 import { canonicalUrl, isAncestor, parentOf, pathString, toPath, useRouter } from './lib/router'
 import { buildIndex, pillars as buildPillars, groupResults, search } from './lib/search'
 import { useStudyLogFeed } from './lib/studyLog'
-import { TINTS, tintOf } from './lib/tint'
 
 const hasFinePointer = typeof window !== 'undefined' && window.matchMedia('(pointer: fine)').matches
 const desktopQuery = window.matchMedia('(min-width: 768px)')
@@ -410,7 +409,6 @@ export default function App() {
 
   /* ─── Shell ───────────────────────────────────────────────────────────────────────────────── */
 
-  const accent = TINTS[tintOf(route)][isDark ? 'dark' : 'light']
   const notice = toast ? `${toast.main} — ${toast.sub}` : null
   const viewKey = `${route.view}:${'id' in route ? route.id : 'key' in route ? route.key : ''}:${lang}`
   const copyButton = (
@@ -426,8 +424,7 @@ export default function App() {
   return (
     <NavContext.Provider value={navigate}>
       <div
-        className="tinted relative min-h-dvh w-full bg-solid text-fg md:flex md:h-dvh md:min-h-0 md:items-center md:justify-center md:overflow-hidden md:bg-canvas"
-        style={{ '--c-accent': accent } as CSSProperties}
+        className="relative min-h-dvh w-full bg-solid text-fg md:flex md:h-dvh md:min-h-0 md:items-center md:justify-center md:overflow-hidden md:bg-canvas"
       >
         <AmbientCanvas isDark={isDark} />
 

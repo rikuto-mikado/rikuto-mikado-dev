@@ -2,7 +2,7 @@ import { useId } from 'react'
 
 /**
  * The site emblem's inner glyph (from public/site_icon.svg, without its cream tile): an arch over
- * a core dot. Coloured from theme tokens; the core carries a soft phosphor glow in dark mode.
+ * a core dot. Pure monochrome from theme tokens; in dark mode the white core carries a soft glow.
  */
 export default function BrandMark({ className = '' }: { className?: string }) {
   const glowId = `mark-glow-${useId().replace(/:/g, '')}`

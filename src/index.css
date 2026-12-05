@@ -36,16 +36,7 @@
 }
 
 /*
- * The section accent is set inline on the app root (see lib/tint.ts). Registering it as a colour
- * lets the hue glide between sections instead of snapping.
- */
-@property --c-accent {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #4ade80;
-}
-
-/*
+ * Pure monochrome: black, white and neutral greys only — no hue anywhere, no per-section tint.
  * Three tonal planes: recessed chrome (top/bottom bars), the matte-glass base surface, and
  * elevated mounts (selected rows, previews, spec tables, media frames).
  */
@@ -74,49 +65,41 @@
   /* Inverted focal block */
   --c-punch-bg: #141416;
   --c-punch-fg: #ffffff;
-  /* Brand mark: ink arch, green core */
+  /* Brand mark: all ink; the arch lifts to a lighter graphite on hover */
   --c-mark-arch: #141416;
-  --c-mark-core: #15803d;
-  --c-mark-hover: #15803d;
+  --c-mark-core: #141416;
+  --c-mark-hover: #52525b;
   --c-mark-glow: transparent;
   color-scheme: light;
 }
 
-/*
- * Dark (default): two colour temperatures. Outside, a cold monochrome obsidian canvas with
- * silver-white waves; inside, a phosphor-green instrument on pine-obsidian glass.
- */
+/* Dark (default): an obsidian instrument — white ink on neutral graphite glass */
 html.dark {
   --c-canvas: #030304;
-  --c-chrome: rgb(6 12 8 / 0.92);
-  --c-surface: rgb(8 16 11 / 0.88);
-  --c-solid: #08100b;
-  --c-raise: rgb(16 30 21 / 0.45);
-  --c-mount: #101c15;
-  --c-line: #1f3628;
-  --c-line-soft: #15261c;
-  --c-fg: #6ee7b7;
-  --c-body: #c2ebd0;
-  --c-muted: #608e6f; /* moss metadata, nudged to AA (≥4.5:1) on mounts */
-  --c-accent: #4ade80;
-  --c-hi: rgb(74 222 128 / 0.1);
-  --c-bracket: rgb(74 222 128 / 0.7);
-  --c-rim: rgb(74 222 128 / 0.35);
-  --c-bezel: rgb(4 7 5 / 0.95);
-  --c-screen: #1f3628;
-  --shell-lift: 0 28px 90px rgb(0 0 0 / 0.9), 0 0 24px rgb(74 222 128 / 0.08);
-  --c-punch-bg: #4ade80;
-  --c-punch-fg: #040806;
-  --c-mark-arch: #c2ebd0;
-  --c-mark-core: #4ade80;
-  --c-mark-hover: #4ade80;
-  --c-mark-glow: rgb(74 222 128 / 0.75);
+  --c-chrome: rgb(10 10 12 / 0.92);
+  --c-surface: rgb(14 14 17 / 0.88);
+  --c-solid: #0e0e11;
+  --c-raise: rgb(24 24 29 / 0.45);
+  --c-mount: #17171c;
+  --c-line: #26262e;
+  --c-line-soft: #1c1c23;
+  --c-fg: #f5f5f7;
+  --c-body: #d4d4d8;
+  --c-muted: #81818c; /* neutral zinc, nudged from #7a7a85 to AA (≥4.5:1) on mounts */
+  --c-accent: #ffffff;
+  --c-hi: rgb(255 255 255 / 0.1);
+  --c-bracket: rgb(255 255 255 / 0.65);
+  --c-rim: rgb(255 255 255 / 0.26);
+  --c-bezel: rgb(6 6 8 / 0.96);
+  --c-screen: #26262e;
+  --shell-lift: 0 28px 90px rgb(0 0 0 / 0.9), 0 0 24px rgb(255 255 255 / 0.04);
+  --c-punch-bg: #f5f5f7;
+  --c-punch-fg: #060608;
+  --c-mark-arch: #d4d4d8;
+  --c-mark-core: #ffffff;
+  --c-mark-hover: #ffffff;
+  --c-mark-glow: rgb(255 255 255 / 0.55);
   color-scheme: dark;
-}
-
-/* The accent glides between section hues */
-.tinted {
-  transition: --c-accent 600ms ease;
 }
 
 /* ─── The shell's material ──────────────────────────────────────────────────────────────────── */
@@ -169,7 +152,7 @@ html.dark {
   }
 }
 
-/* Mobile: tapping a row lights it as an inverted phosphor block, like a pressed hardware key */
+/* Mobile: tapping a row lights it as an inverted block, like a pressed hardware key */
 @media (max-width: 767px) {
   .tap-invert:active {
     background-color: var(--c-punch-bg) !important;
@@ -224,7 +207,7 @@ html.dark {
   bottom: 9px;
   width: 2px;
   background: var(--c-accent);
-  box-shadow: 0 0 10px var(--c-accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--c-accent) 45%, transparent);
   opacity: 0;
   transition: opacity 120ms ease-out;
 }
@@ -257,62 +240,48 @@ html.dark {
 }
 
 /*
- * One photographic treatment for every image (portrait, covers, screenshots, certificates).
- * At rest the photo sits back: desaturated, a breath of softness, an inner vignette and (dark) a
- * phosphor veil. Hover, focus or tap-to-inspect lifts it to the crisp original.
+ * One photographic treatment for every image (portrait, certificates). At rest the photo sits back
+ * as a near-monochrome editorial print — grayscale(85%), a touch of contrast and a soft neutral
+ * inner vignette. Hover, focus or tap-to-inspect lifts it to crisp, natural full colour.
  */
 .photo img {
-  filter: saturate(0.65);
+  filter: grayscale(0.85) contrast(1.05);
   transition: filter 300ms ease-out;
 }
-:where(html.dark) .photo img {
-  filter: saturate(0.45) contrast(1.06) brightness(0.88) blur(0.6px);
-}
-.photo .veil,
 .photo .vignette {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  box-shadow: inset 0 0 28px 2px rgb(20 20 22 / 0.12);
   transition: opacity 300ms ease-out;
 }
-.photo .veil {
-  display: none;
-}
-html.dark .photo .veil {
-  display: block;
-  background: rgb(74 222 128 / 0.14);
-  mix-blend-mode: color;
-}
-.photo .vignette {
-  box-shadow: inset 0 0 28px 2px rgb(20 20 22 / 0.12);
-}
 html.dark .photo .vignette {
-  box-shadow: inset 0 0 44px 6px rgb(2 6 4 / 0.6);
+  box-shadow: inset 0 0 44px 6px rgb(0 0 0 / 0.5);
 }
 .photo:focus-within img,
 .photo[data-inspect='true'] img,
 :is(a, button):focus-visible .photo img,
 button[aria-pressed='true'] .photo img {
-  filter: none;
+  filter: grayscale(0) contrast(1);
 }
-.photo:focus-within :is(.veil, .vignette),
-.photo[data-inspect='true'] :is(.veil, .vignette),
-:is(a, button):focus-visible .photo :is(.veil, .vignette),
-button[aria-pressed='true'] .photo :is(.veil, .vignette) {
+.photo:focus-within .vignette,
+.photo[data-inspect='true'] .vignette,
+:is(a, button):focus-visible .photo .vignette,
+button[aria-pressed='true'] .photo .vignette {
   opacity: 0;
 }
 @media (hover: hover) {
   .photo:hover img,
   :is(a, button):hover .photo img {
-    filter: none;
+    filter: grayscale(0) contrast(1);
   }
-  .photo:hover :is(.veil, .vignette),
-  :is(a, button):hover .photo :is(.veil, .vignette) {
+  .photo:hover .vignette,
+  :is(a, button):hover .photo .vignette {
     opacity: 0;
   }
 }
 
-/* Brand mark in the top bar: the arch brightens to the accent on hover/focus; the core glows */
+/* Brand mark in the top bar: the arch brightens on hover/focus; in dark the white core glows softly */
 .brand-mark .arch {
   stroke: var(--c-mark-arch);
   transition: stroke 140ms ease-out;
@@ -339,7 +308,7 @@ button[aria-pressed='true'] .photo :is(.veil, .vignette) {
   height: 4px;
   flex-shrink: 0;
   background: var(--c-accent);
-  box-shadow: 0 0 6px var(--c-accent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--c-accent) 55%, transparent);
 }
 
 /* Desktop: the page never scrolls, only the shell's centre viewport does */
@@ -353,7 +322,7 @@ button[aria-pressed='true'] .photo :is(.veil, .vignette) {
   }
 }
 
-/* Mobile: native document scrolling; the page itself is the inner phosphor surface */
+/* Mobile: native document scrolling; the page itself is the shell's solid surface */
 @media (max-width: 767px) {
   html,
   body {
@@ -481,7 +450,6 @@ html[lang='ja'] .prose-body {
 @media (prefers-reduced-motion: reduce) {
   .fogged,
   .photo img,
-  .photo .veil,
   .photo .vignette {
     transition: none;
   }

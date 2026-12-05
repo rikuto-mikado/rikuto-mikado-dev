@@ -4,9 +4,9 @@ import { useEffect, useRef } from 'react'
  * Outer canvas: a luminous field of layered harmonic wave lines in three depth tiers.
  *   back  — 0.75px, faint, slow drift
  *   mid   — 1px, crisp, organic phase shift
- *   front — 1.5px, bright, with a soft cool-white glow
- * The outside is deliberately cold and monochrome, so the phosphor-green shell stands apart:
- * dark mode draws slate → silver → white; light mode draws charcoal ink. No section tint here.
+ *   front — 1.5px, bright, with a soft white glow
+ * Pure monochrome: dark mode draws zinc → silver → white; light mode draws graphite → charcoal →
+ * ink. No hue anywhere.
  * The pointer (lerped for inertia) bends nearby lines away with a gentle ripple. Reduced motion
  * draws one still composition.
  * Desktop only: on mobile the device screen is the shell, so the canvas is hidden and idle.
@@ -73,12 +73,12 @@ export default function AmbientCanvas({ isDark }: { isDark: boolean }) {
 
     const desktop = window.matchMedia('(min-width: 768px)')
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-    // Dark: cold silver — slate at the back, silver mid, pure white in front. Light: charcoal ink.
-    const ink: RGB = isDark ? hexToRgb('#cbd5e1') : [28, 30, 38]
-    const backInk: RGB = isDark ? hexToRgb('#94a3b8') : ink
+    // Dark: zinc at the back, silver mid, pure white in front. Light: graphite, charcoal, ink.
+    const backInk: RGB = hexToRgb(isDark ? '#71717a' : '#52525b')
+    const ink: RGB = hexToRgb(isDark ? '#d4d4d8' : '#27272a')
     const midInk: RGB = ink
-    const frontInk: RGB = isDark ? hexToRgb('#ffffff') : hexToRgb('#141416')
-    const glow: RGB = isDark ? hexToRgb('#e2e8f0') : ink
+    const frontInk: RGB = hexToRgb(isDark ? '#ffffff' : '#141416')
+    const glow: RGB = isDark ? hexToRgb('#ffffff') : ink
     const pointer = pointerRef.current
     const waves = WAVES.map((wave, index) => ({ wave, index }))
     // Begin mid-drift rather than at phase zero
