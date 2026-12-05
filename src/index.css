@@ -1,75 +1,29 @@
 @import "tailwindcss";
 
-@theme {
-  /* Typography: editorial serif for display, neutral sans for reading, JP fallbacks for Japanese copy */
-  --font-serif: 'Fraunces', 'Noto Serif JP', ui-serif, Georgia, serif;
+/*
+ * One frame on a deep canvas. Every colour is a token that flips with html.dark, so components
+ * never branch on the theme: `bg-surface`, `border-line`, `text-muted`, `text-accent`, …
+ */
+@theme inline {
+  --font-pixel: 'Silkscreen', 'Noto Sans JP', ui-monospace, monospace;
+  --font-mono: 'JetBrains Mono', 'Noto Sans JP', ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-sans: 'Inter', 'Noto Sans JP', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  /* Newspaper body type: Newsreader was drawn for long-form news reading */
-  --font-news: 'Newsreader', 'Noto Serif JP', ui-serif, Georgia, serif;
 
-  /* Ink: primary text in light mode (newspaper black, a touch warm) */
-  --color-ink: #1d1a17;
-  --color-ink-deep: #171513;
+  --color-canvas: var(--c-canvas);
+  --color-chrome: var(--c-chrome);
+  --color-surface: var(--c-surface);
+  --color-solid: var(--c-solid);
+  --color-raise: var(--c-raise);
+  --color-mount: var(--c-mount);
+  --color-row: var(--c-mount);
+  --color-line: var(--c-line);
+  --color-line-soft: var(--c-line-soft);
+  --color-fg: var(--c-fg);
+  --color-body: var(--c-body);
+  --color-muted: var(--c-muted);
+  --color-accent: var(--c-accent);
 
-  /* Newsprint look: "white" is a soft off-white and the gray scale is a warm neutral instead of Tailwind's cool slate */
-  --color-white: #fcfbf8;
-  --color-gray-50: #f7f5f0;
-  --color-gray-100: #edeae3;
-  --color-gray-200: #dedad0;
-  --color-gray-300: #c8c2b6;
-  --color-gray-400: #9f988b;
-  --color-gray-500: #6f685d;
-  --color-gray-600: #57514a;
-  --color-gray-700: #433e38;
-  --color-gray-800: #2f2b27;
-  --color-gray-900: #201d1a;
-  --color-gray-950: #13110f;
-
-  /* Brand accents */
-  /*
-   * Accent: newspaper red, one hue at two lightnesses. #9b1c1c reads on paper; on the dark sheet it
-   * would sink, so dark mode lifts it to a lighter red (same hue, so it still reads as the same ink).
-   * Components use `*-accent`; `accent-fill` is the fixed deep red for fills that carry white text.
-   */
-  --color-accent: #9b1c1c;
-  --color-accent-fill: #9b1c1c;
-  --color-sand: #d4a373;
-  --color-apricot: #e0a96d;
-  --color-tan: #c29c6d;
-  --color-sun: #f5c563;
-
-  /* Light theme neutrals: fresh newsprint, off-white with a little warmth */
-  --color-paper: #f4f1ea;
-  --color-cream-surface: #e9e5dc;
-  --color-cream-divider: #e0dbd0;
-  --color-cream-line: #dbd5c9;
-  --color-cream-border: #c9c2b4;
-
-  /* Text on dark backgrounds */
-  --color-ivory: #f5f3ee;
-  --color-linen: #e8e4dd;
-  --color-stone: #c4beb4;
-
-  /* Dark theme surfaces, darkest to lightest */
-  --color-night: #131211;
-  /* Night edition: black stock (the screened tooth lifts it to about #1b1916) */
-  --color-night-paper: #121110;
-
-  /* The surface the newspaper lies on (visible around the sheet) */
-  --color-desk: #d3cdc1;
-  --color-night-panel: #161413;
-  --color-night-section: #181614;
-  --color-night-modal: #181615;
-  --color-night-card: #1c1a18;
-  --color-night-chip: #22201d;
-  --color-night-divider: #262320;
-  --color-night-hover: #282522;
-  --color-night-edge: #2d2a26;
-  --color-night-rule: #2e2b27;
-  --color-night-border: #3a352f;
-
-  --animate-fade-in: fade-in 0.3s ease-out;
+  --animate-fade-in: fade-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
 
   @keyframes fade-in {
     from {
@@ -81,607 +35,458 @@
   }
 }
 
-html {
-  scroll-behavior: smooth;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  -webkit-text-size-adjust: 100%;
-}
-
-body {
-  background-color: var(--color-desk);
-}
-
-
 /*
- * Newsprint. One pre-rendered tile (source: scripts/paper/tooth.html, an SVG filter of lit fractal
- * noise) gives the fine, even tooth of fresh newspaper stock. It is near-white and multiplied onto
- * the paper colour, so it only adds texture, never stains or spots.
- * Used on the page itself and on every opaque "sheet" (sidebar, modals).
+ * The section accent is set inline on the app root (see lib/tint.ts). Registering it as a colour
+ * lets the hue glide between sections instead of snapping.
  */
-.paper {
-  background-color: var(--color-paper);
-  background-image: url('./assets/paper/tooth.webp');
-  background-size: 320px 320px;
-  background-blend-mode: multiply;
-}
-/*
- * Night edition: the journal printed on black stock in white ink. Its own tooth tile
- * (scripts/paper/tooth-night.html) is mostly black with faint light on the raised fibres, and is
- * screened on, so the surface catches light rather than darkening.
- */
-html.dark .paper {
-  background-color: var(--color-night-paper);
-  background-image: url('./assets/paper/tooth-night.webp');
-  background-blend-mode: screen;
+@property --c-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #4ade80;
 }
 
 /*
- * The newspaper as an object: one sheet lying on a desk. Phones keep a hairline of desk around
- * the sheet; from tablet width the sheet floats with a cut edge and a soft, layered contact shadow.
+ * Three tonal planes: recessed chrome (top/bottom bars), the matte-glass base surface, and
+ * elevated mounts (selected rows, previews, spec tables, media frames).
  */
-.desk {
-  background-color: var(--color-desk);
-  background-image: radial-gradient(ellipse 80% 60% at 50% 30%, rgb(255 255 255 / 0.18), transparent 70%);
-  background-attachment: fixed;
-  padding: 0.375rem;
-}
-.sheet {
-  position: relative;
-  width: 100%;
-  max-width: 1320px;
-  margin: 0 auto;
-  box-shadow:
-    inset 0 0 0 1px rgb(60 45 30 / 0.06),
-    0 1px 2px rgb(60 45 30 / 0.12),
-    0 8px 24px -10px rgb(60 45 30 / 0.25);
-}
-/* Dark mode keeps the same light desk, so only the sheet's own edge highlight changes */
-html.dark .sheet {
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.05),
-    0 1px 2px rgb(60 45 30 / 0.2),
-    0 8px 24px -10px rgb(60 45 30 / 0.35);
-}
-@media (min-width: 768px) {
-  .desk {
-    padding: 2.5rem 1.5rem 4rem;
-  }
-  .sheet {
-    box-shadow:
-      inset 0 0 0 1px rgb(60 45 30 / 0.06),
-      0 1px 1px rgb(60 45 30 / 0.1),
-      0 3px 8px rgb(60 45 30 / 0.08),
-      0 28px 60px -24px rgb(60 45 30 / 0.4);
-  }
-  html.dark .sheet {
-    box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 0.05),
-      0 1px 1px rgb(60 45 30 / 0.2),
-      0 3px 8px rgb(60 45 30 / 0.15),
-      0 28px 60px -24px rgb(60 45 30 / 0.55);
-  }
+
+/* Light: crisp monochrome architectural paper — ink on white */
+:root {
+  --c-canvas: #ecece8;
+  --c-chrome: rgb(245 245 242 / 0.92);
+  --c-surface: rgb(255 255 255 / 0.88);
+  --c-solid: #ffffff;
+  --c-raise: rgb(247 247 244 / 0.7);
+  --c-mount: #f7f7f4;
+  --c-line: #dcdcd6;
+  --c-line-soft: #e8e8e3;
+  --c-fg: #141416;
+  --c-body: #2c2d33;
+  --c-muted: #6c6e78; /* AA (≥4.5:1) on every light surface, chrome included */
+  --c-accent: #141416;
+  --c-hi: rgb(255 255 255 / 0.9);
+  --c-bracket: rgb(20 20 22 / 0.55);
+  /* Double bezel: luminous rim, recessed gap, screen border */
+  --c-rim: rgb(20 20 22 / 0.38);
+  --c-bezel: rgb(255 255 255 / 0.96);
+  --c-screen: #d4d4ce;
+  --shell-lift: 0 28px 80px rgb(20 20 22 / 0.16), 0 2px 10px rgb(20 20 22 / 0.06);
+  /* Inverted focal block */
+  --c-punch-bg: #141416;
+  --c-punch-fg: #ffffff;
+  /* Brand mark: ink arch, green core */
+  --c-mark-arch: #141416;
+  --c-mark-core: #15803d;
+  --c-mark-hover: #15803d;
+  --c-mark-glow: transparent;
+  color-scheme: light;
 }
 
 /*
- * The fold across the front page: a crease is a faint shadow on one side of the line and a
- * catch of light on the other.
+ * Dark (default): two colour temperatures. Outside, a cold monochrome obsidian canvas with
+ * silver-white waves; inside, a phosphor-green instrument on pine-obsidian glass.
  */
-.fold {
-  height: 14px;
-  background: linear-gradient(
-    to bottom,
-    transparent,
-    rgb(60 45 30 / 0.06) 45%,
-    rgb(60 45 30 / 0.12) 50%,
-    rgb(255 255 255 / 0.55) 52%,
-    transparent
-  );
-}
-html.dark .fold {
-  background: linear-gradient(
-    to bottom,
-    transparent,
-    rgb(0 0 0 / 0.35) 48%,
-    rgb(255 255 255 / 0.06) 52%,
-    transparent
-  );
-}
-
 html.dark {
-  --color-accent: #e2685f;
+  --c-canvas: #030304;
+  --c-chrome: rgb(6 12 8 / 0.92);
+  --c-surface: rgb(8 16 11 / 0.88);
+  --c-solid: #08100b;
+  --c-raise: rgb(16 30 21 / 0.45);
+  --c-mount: #101c15;
+  --c-line: #1f3628;
+  --c-line-soft: #15261c;
+  --c-fg: #6ee7b7;
+  --c-body: #c2ebd0;
+  --c-muted: #608e6f; /* moss metadata, nudged to AA (≥4.5:1) on mounts */
+  --c-accent: #4ade80;
+  --c-hi: rgb(74 222 128 / 0.1);
+  --c-bracket: rgb(74 222 128 / 0.7);
+  --c-rim: rgb(74 222 128 / 0.35);
+  --c-bezel: rgb(4 7 5 / 0.95);
+  --c-screen: #1f3628;
+  --shell-lift: 0 28px 90px rgb(0 0 0 / 0.9), 0 0 24px rgb(74 222 128 / 0.08);
+  --c-punch-bg: #4ade80;
+  --c-punch-fg: #040806;
+  --c-mark-arch: #c2ebd0;
+  --c-mark-core: #4ade80;
+  --c-mark-hover: #4ade80;
+  --c-mark-glow: rgb(74 222 128 / 0.75);
+  color-scheme: dark;
 }
 
-/* Ink on paper: a hair of spread on display type, as if the ink bled slightly into the fibres */
-html:not(.dark) .font-serif {
-  text-shadow: 0 0 0.5px rgb(29 26 23 / 0.3);
+/* The accent glides between section hues */
+.tinted {
+  transition: --c-accent 600ms ease;
 }
-/* White ink on black stock spreads a touch more, with a faint glow at the edges */
-html.dark .font-serif {
-  text-shadow: 0 0 0.6px rgb(245 243 238 / 0.35);
-}
+
+/* ─── The shell's material ──────────────────────────────────────────────────────────────────── */
 
 /*
- * Base layer under the halftone dot screen: the photo in monochrome, multiplied into the paper at
- * reduced strength so the dots still dominate the texture while shapes and faces stay legible.
+ * Desktop only: the double-bezel hardware frame, drawn entirely outside the screen so the glass
+ * keeps blurring the waves behind it: the 1px screen border, a 4px recessed bezel gap, a 1px
+ * luminous outer rim, then the elevation that lifts the frame off the canvas. The screen's own box
+ * (and so the shell geometry) never changes. Mobile has no frame: the device screen is the shell.
  */
-.halftone-base {
-  filter: grayscale(1) contrast(1.08) brightness(1.04);
-  mix-blend-mode: multiply;
-  opacity: 0.55;
-}
-html.dark .halftone-base {
-  filter: grayscale(1) contrast(1.05) brightness(0.85);
-  mix-blend-mode: normal;
-  opacity: 0.45;
-}
-
-/*
- * Sharpen on demand: hovering a photo (or the card around it), focusing that card, or tapping the
- * photo on a touch screen fades the dot screen and brings the photo up to full strength. It stays
- * monochrome, but fine detail (UI text in screenshots, faces) becomes legible.
- */
-.halftone-screen,
-.halftone-base {
-  transition:
-    opacity 0.5s ease,
-    filter 0.5s ease;
-}
-.halftone[data-sharp] .halftone-screen,
-.group:focus-visible .halftone .halftone-screen,
-.group:focus-within .halftone .halftone-screen {
-  opacity: 0.06;
-}
-.halftone[data-sharp] .halftone-base,
-.group:focus-visible .halftone .halftone-base,
-.group:focus-within .halftone .halftone-base {
-  filter: grayscale(1) contrast(1.12);
-  opacity: 1;
-}
-html.dark .halftone[data-sharp] .halftone-base,
-html.dark .group:focus-visible .halftone .halftone-base,
-html.dark .group:focus-within .halftone .halftone-base {
-  filter: grayscale(1) contrast(1.08) brightness(0.95);
-  opacity: 0.92;
-}
-/* Hover only where it is real: on touch screens a sticky :hover would block the tap toggle */
-@media (hover: hover) {
-  .halftone:hover .halftone-screen,
-  .group:hover .halftone .halftone-screen {
-    opacity: 0.06;
+@media (min-width: 768px) {
+  .shell {
+    border: 1px solid var(--c-screen);
+    box-shadow:
+      0 0 0 4px var(--c-bezel),
+      0 0 0 5px var(--c-rim),
+      var(--shell-lift);
   }
-  .halftone:hover .halftone-base,
-  .group:hover .halftone .halftone-base {
-    filter: grayscale(1) contrast(1.12);
-    opacity: 1;
+
+  /* Precision 8px L-brackets anchoring the outer bezel, 3px beyond the rim */
+  .shell::before {
+    content: '';
+    position: absolute;
+    inset: -9px;
+    pointer-events: none;
+    --b: linear-gradient(var(--c-bracket), var(--c-bracket));
+    background:
+      var(--b) top left / 8px 1px no-repeat,
+      var(--b) top left / 1px 8px no-repeat,
+      var(--b) top right / 8px 1px no-repeat,
+      var(--b) top right / 1px 8px no-repeat,
+      var(--b) bottom left / 8px 1px no-repeat,
+      var(--b) bottom left / 1px 8px no-repeat,
+      var(--b) bottom right / 8px 1px no-repeat,
+      var(--b) bottom right / 1px 8px no-repeat;
   }
-  html.dark .halftone:hover .halftone-base,
-  html.dark .group:hover .halftone .halftone-base {
-    filter: grayscale(1) contrast(1.08) brightness(0.95);
-    opacity: 0.92;
+
+  /* Per-section atmosphere: a 1px accent hairline on the top edge plus a faint radial wash */
+  .shell::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 180px;
+    z-index: 20;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, transparent 8%, color-mix(in srgb, var(--c-accent) 70%, transparent) 50%, transparent 92%) top / 100% 1px
+        no-repeat,
+      radial-gradient(ellipse 60% 100% at 50% 0%, color-mix(in srgb, var(--c-accent) 8%, transparent), transparent 70%);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .halftone-screen,
-  .halftone-base {
-    transition: none;
+
+/* Mobile: tapping a row lights it as an inverted phosphor block, like a pressed hardware key */
+@media (max-width: 767px) {
+  .tap-invert:active {
+    background-color: var(--c-punch-bg) !important;
+    box-shadow: none !important;
+  }
+  .tap-invert:active,
+  .tap-invert:active * {
+    color: var(--c-punch-fg) !important;
+  }
+  .tap-invert:active::before {
+    opacity: 0 !important;
   }
 }
 
-/*
- * Newspaper body copy. Set ragged-right with eager hyphenation: in columns this narrow, full
- * justification opens visible gaps between words, while hyphenation keeps the right edge tidy.
- */
-.news-body {
-  hyphens: auto;
-  -webkit-hyphens: auto;
-  hyphenate-limit-chars: 6 3 2;
-  text-wrap: pretty;
-  font-variant-numeric: oldstyle-nums proportional-nums;
+/* Inverted focal block, like a lit OLED segment: the active marker, the live badge, copy confirmation */
+@utility punch {
+  background-color: var(--c-punch-bg);
+  color: var(--c-punch-fg);
+  font-weight: 600;
+  padding: 2px 4px;
+  line-height: 1;
+}
+.punch .lamp {
+  background: var(--c-punch-fg);
+  box-shadow: none;
 }
 
-/*
- * Japanese has no true italic: stop the browser from slanting kanji/kana artificially.
- * Latin text inside italic runs keeps its real italic from Fraunces / Newsreader.
- */
-html[lang='ja'] {
-  font-synthesis-style: none;
+/* Recessed chrome: the top and bottom bars */
+.chrome-top {
+  background-color: var(--c-chrome);
+  box-shadow: inset 0 1px 0 var(--c-hi);
+}
+.chrome-bottom {
+  background-color: var(--c-chrome);
 }
 
-/* Japanese headings break between phrases (文節), never mid-word, e.g. not 「次のフ／ェーズ」 */
-html[lang='ja'] :is(h1, h2, h3, h4, blockquote) {
-  word-break: auto-phrase;
+/* Elevated mount: selected rows, preview panels, spec tables, media frames */
+.mount {
+  background-color: var(--c-mount);
+  box-shadow: inset 0 1px 0 var(--c-hi);
 }
 
-/* Multi-column story text with a hairline between columns */
-.news-columns {
-  column-gap: 2.25rem;
-  column-rule: 1px solid var(--color-cream-border);
-}
-html.dark .news-columns {
-  column-rule-color: var(--color-night-border);
-}
-.news-columns > p + p {
-  margin-top: 0;
-  text-indent: 1.4em;
-}
-
-/* Newspaper drop cap for lead paragraphs */
-.drop-cap::first-letter {
-  float: left;
-  font-family: var(--font-serif);
-  font-size: 3.6em;
-  line-height: 0.82;
-  font-weight: 400;
-  padding: 0.06em 0.1em 0 0;
-  color: var(--color-accent);
-}
-
-/*
- * Column rules between grid items (newspaper style). Columns keep equal widths: the gap is a real
- * column-gap and the hairline is drawn in the middle of it by a pseudo-element on every item that
- * does not start a row. Pair with grid-cols-1 sm:grid-cols-2 lg:grid-cols-3.
- */
-.column-rules > * {
+/* 2px glowing left bar on the active (or hovered) row */
+.bar {
   position: relative;
-  border-color: inherit;
 }
-.column-rules > *::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  border-left: 1px solid;
-  border-color: inherit;
-  display: none;
-}
-@media (min-width: 640px) {
-  .column-rules {
-    column-gap: 3.5rem;
-  }
-  .column-rules > *::before {
-    left: -1.75rem;
-  }
-}
-@media (min-width: 640px) and (max-width: 1023.98px) {
-  .column-rules > *:nth-child(2n)::before {
-    display: block;
-  }
-}
-@media (min-width: 1024px) {
-  .column-rules {
-    column-gap: 4rem;
-  }
-  .column-rules > *::before {
-    left: -2rem;
-  }
-  .column-rules > *:not(:nth-child(3n + 1))::before {
-    display: block;
-  }
-}
-
-/* Engraved hatching for chart bars: diagonal ink lines inside a hairline frame */
-.hatch {
-  border: 1px solid currentColor;
-  background-image: repeating-linear-gradient(135deg, currentColor 0 1px, transparent 1px 4px);
-}
-
-/* Dot leaders for statistics tables ("DEV ........ 15.2h") */
-.leader {
-  flex: 1;
-  min-width: 1.5rem;
-  margin: 0 0.5rem;
-  border-bottom: 1px dotted currentColor;
-  opacity: 0.45;
-  transform: translateY(-0.3em);
-}
-
-/*
- * Nameplate: Fraunces at its largest optical size, where the contrast between thick and thin
- * strokes is highest, so the name reads as a newspaper title while staying a single typeface.
- */
-.nameplate {
-  font-variation-settings: 'opsz' 144, 'SOFT' 0, 'WONK' 0;
-}
-
-/* Fraunces: keep the display cut calm (no soft/wonky alternates) */
-.font-serif {
-  font-optical-sizing: auto;
-  font-variation-settings: 'SOFT' 0, 'WONK' 0;
-}
-
-.loader {
-  --color-1: #f4f1ea;
-  --color-2: #9b1c1c;
-  --size: 1px;
-
-  width: calc(32 * var(--size));
-  height: calc(84 * var(--size));
-  border-radius: 0 0 calc(20 * var(--size)) calc(20 * var(--size));
-  position: relative;
-  background: var(--color-1)
-    radial-gradient(circle calc(5 * var(--size)) at 50% 85%, var(--color-2) 100%, transparent 0);
-}
-.loader:before,
-.loader:after {
+.bar::before {
   content: '';
   position: absolute;
   left: 0;
-  bottom: 0;
-  width: calc(32 * var(--size));
-  height: calc(84 * var(--size));
-  border-radius: 0 0 calc(20 * var(--size)) calc(20 * var(--size));
-  background: var(--color-1);
-  opacity: 0.8;
-  transform: rotate(60deg);
-  transform-origin: 50% 85%;
-  z-index: -2;
-  animation: rotate 1s infinite linear alternate;
+  top: 9px;
+  bottom: 9px;
+  width: 2px;
+  background: var(--c-accent);
+  box-shadow: 0 0 10px var(--c-accent);
+  opacity: 0;
+  transition: opacity 120ms ease-out;
 }
-.loader:after {
-  animation: rotate2 1s infinite linear alternate;
-  opacity: 0.5;
+.bar[data-active='true'] {
+  background-color: var(--c-mount);
+  box-shadow: inset 0 1px 0 var(--c-hi);
 }
-@keyframes rotate {
-  0%,
-  20% {
-    transform: rotate(0deg);
-  }
-  80%,
-  100% {
-    transform: rotate(30deg);
-  }
+.bar[data-active='true']::before {
+  opacity: 1;
 }
-@keyframes rotate2 {
-  0%,
-  20% {
-    transform: rotate(0deg);
+@media (hover: hover) {
+  .bar:hover {
+    background-color: var(--c-mount);
+    box-shadow: inset 0 1px 0 var(--c-hi);
   }
-  80%,
-  100% {
-    transform: rotate(60deg);
+  .bar:hover::before {
+    opacity: 1;
   }
 }
 
-/* Drifting mist laid over tentative roadmap entries */
-.fog {
-  --fog-rgb: 244 241 234;
-  position: absolute;
-  inset: -1rem -1rem -1rem -0.5rem;
-  overflow: hidden;
-  pointer-events: none;
-  mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
-}
-.fog-dark {
-  --fog-rgb: 19 18 17;
-}
-.fog::before,
-.fog::after {
-  content: '';
-  position: absolute;
-  inset: 0 -40%;
-  background-image:
-    radial-gradient(ellipse 30% 9% at 20% 12%, rgb(var(--fog-rgb) / 0.75), transparent 70%),
-    radial-gradient(ellipse 35% 10% at 65% 30%, rgb(var(--fog-rgb) / 0.7), transparent 70%),
-    radial-gradient(ellipse 28% 8% at 35% 52%, rgb(var(--fog-rgb) / 0.75), transparent 70%),
-    radial-gradient(ellipse 32% 10% at 75% 70%, rgb(var(--fog-rgb) / 0.7), transparent 70%),
-    radial-gradient(ellipse 30% 9% at 25% 88%, rgb(var(--fog-rgb) / 0.75), transparent 70%);
-  animation: fog-drift 45s ease-in-out infinite alternate;
-}
-.fog::after {
-  background-position: 30% 6%;
-  opacity: 0.8;
-  animation-duration: 70s;
-  animation-direction: alternate-reverse;
-}
-@keyframes fog-drift {
-  from {
-    transform: translateX(-10%);
+/* Rows whose highlight only follows keyboard/mouse on desktop (touch has no "current" row) */
+@media (max-width: 767px) {
+  .bar-md[data-active='true'] {
+    background-color: transparent;
+    box-shadow: none;
   }
-  to {
-    transform: translateX(10%);
-  }
-}
-
-/*
- * "Live" marker for the current timeline entry: the dot breathes with a soft glow while a ring of
- * light expands from it and fades, like a status lamp.
- */
-.rail-dot-live {
-  animation: rail-dot-glow 2.4s ease-in-out infinite;
-}
-.rail-dot-pulse {
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  background-color: var(--color-accent);
-  animation: rail-dot-pulse 2.4s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
-}
-@keyframes rail-dot-glow {
-  0%,
-  100% {
-    filter: drop-shadow(0 0 1px var(--color-accent));
-  }
-  50% {
-    filter: drop-shadow(0 0 5px var(--color-accent));
-  }
-}
-@keyframes rail-dot-pulse {
-  0% {
-    transform: scale(1);
-    opacity: 0.55;
-  }
-  80%,
-  100% {
-    transform: scale(3.4);
+  .bar-md[data-active='true']::before {
     opacity: 0;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-fade-in,
-  .fog::before,
-  .fog::after,
-  .rail-dot-pulse {
-    animation: none;
-  }
-  .rail-dot-pulse {
-    display: none;
-  }
-  /* Keep a steady glow instead of the breathing one */
-  .rail-dot-live {
-    animation: none;
-    filter: drop-shadow(0 0 4px var(--color-accent));
-  }
-}
-
 /*
- * ─── Print Edition ────────────────────────────────────────────────────────────────────────────
- * Printing (or "Save as PDF") produces the paper itself: A4 sheets, white stock to save ink, each
- * section opening a new page under its own folio, and every screen-only control removed. App
- * switches to the light theme, expands every list and loads every photo before the dialog opens.
+ * One photographic treatment for every image (portrait, covers, screenshots, certificates).
+ * At rest the photo sits back: desaturated, a breath of softness, an inner vignette and (dark) a
+ * phosphor veil. Hover, focus or tap-to-inspect lifts it to the crisp original.
  */
-/* A4 is what people print and attach; browsers lay out print at roughly the A4/Letter text width */
-@page {
-  size: A4;
-  margin: 14mm 13mm;
+.photo img {
+  filter: saturate(0.65);
+  transition: filter 300ms ease-out;
+}
+:where(html.dark) .photo img {
+  filter: saturate(0.45) contrast(1.06) brightness(0.88) blur(0.6px);
+}
+.photo .veil,
+.photo .vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease-out;
+}
+.photo .veil {
+  display: none;
+}
+html.dark .photo .veil {
+  display: block;
+  background: rgb(74 222 128 / 0.14);
+  mix-blend-mode: color;
+}
+.photo .vignette {
+  box-shadow: inset 0 0 28px 2px rgb(20 20 22 / 0.12);
+}
+html.dark .photo .vignette {
+  box-shadow: inset 0 0 44px 6px rgb(2 6 4 / 0.6);
+}
+.photo:focus-within img,
+.photo[data-inspect='true'] img,
+:is(a, button):focus-visible .photo img,
+button[aria-pressed='true'] .photo img {
+  filter: none;
+}
+.photo:focus-within :is(.veil, .vignette),
+.photo[data-inspect='true'] :is(.veil, .vignette),
+:is(a, button):focus-visible .photo :is(.veil, .vignette),
+button[aria-pressed='true'] .photo :is(.veil, .vignette) {
+  opacity: 0;
+}
+@media (hover: hover) {
+  .photo:hover img,
+  :is(a, button):hover .photo img {
+    filter: none;
+  }
+  .photo:hover :is(.veil, .vignette),
+  :is(a, button):hover .photo :is(.veil, .vignette) {
+    opacity: 0;
+  }
 }
 
-@media print {
+/* Brand mark in the top bar: the arch brightens to the accent on hover/focus; the core glows */
+.brand-mark .arch {
+  stroke: var(--c-mark-arch);
+  transition: stroke 140ms ease-out;
+}
+.brand-mark .core {
+  fill: var(--c-mark-core);
+}
+.brand-mark .glow {
+  flood-color: var(--c-mark-glow);
+}
+.brand-mark:focus-visible .arch {
+  stroke: var(--c-mark-hover);
+}
+@media (hover: hover) {
+  .brand-mark:hover .arch {
+    stroke: var(--c-mark-hover);
+  }
+}
+
+/* 4px hardware status lamp */
+.lamp {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  flex-shrink: 0;
+  background: var(--c-accent);
+  box-shadow: 0 0 6px var(--c-accent);
+}
+
+/* Desktop: the page never scrolls, only the shell's centre viewport does */
+@media (min-width: 768px) {
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+}
+
+/* Mobile: native document scrolling; the page itself is the inner phosphor surface */
+@media (max-width: 767px) {
   html,
   body {
-    height: auto !important;
-    overflow: visible !important;
-    background: #fff !important;
-  }
-
-  /* Newspaper density: every rem-based size and space sets about 12% tighter on paper */
-  html {
-    font-size: 14px;
-  }
-
-  /* Halftones, hatching and rules are part of the page, so print their colours as designed */
-  *,
-  *::before,
-  *::after {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-    animation: none !important;
-    transition: none !important;
-  }
-
-  [data-print='hide'] {
-    display: none !important;
-  }
-
-  /* The desk and the sheet's shadow belong to the screen; on paper the page is the sheet */
-  .desk {
-    padding: 0 !important;
-    background: none !important;
-  }
-  .sheet {
-    max-width: none !important;
-    box-shadow: none !important;
-  }
-  .paper {
-    background: #fff !important;
-  }
-
-  /* One section per page, so each prints under its own folio (A2, A3, B1 …) */
-  #about,
-  #trajectory,
-  #projects,
-  #courses,
-  #blog,
-  #study-log,
-  #contact {
-    break-before: page;
-    border-top: 0 !important;
-    padding-top: 0 !important;
-  }
-  section,
-  footer {
-    padding-bottom: 6mm !important;
-  }
-
-  /* Nothing sticks to the viewport on paper; the timeline takes the width the index used */
-  .sticky,
-  .lg\:sticky {
-    position: static !important;
-  }
-  .timeline-rail {
-    grid-column: 1 / -1 !important;
-  }
-
-  /* Photos: the halftone canvas carries the tone in print, so the full-resolution <img> base is dropped */
-  .halftone-base {
-    display: none !important;
-  }
-  .halftone-screen {
-    opacity: 1 !important;
-  }
-
-  /*
-   * Let long stories and timeline entries flow across pages like newspaper copy; keep only small
-   * units whole (photos, list rows, notice boxes, column stories), and keep headings with their text.
-   */
-  figure,
-  li,
-  aside,
-  .column-rules > *,
-  dl > div {
-    break-inside: avoid;
-  }
-  h1,
-  h2,
-  h3,
-  h4 {
-    break-after: avoid;
-  }
-  p {
-    orphans: 3;
-    widows: 3;
-  }
-
-  /* The profile listing wraps instead of scrolling sideways */
-  figure .whitespace-pre {
-    white-space: pre-wrap !important;
-  }
-  figure .overflow-x-auto {
-    overflow: visible !important;
-  }
-
-  /* Page heads sit tighter on paper, leaving the page to the story */
-  .page-head {
-    margin-bottom: 6mm !important;
-  }
-  .page-head-lead {
-    padding-top: 4mm !important;
-  }
-
-  /* About: story and portrait side by side, the portrait in a narrow right-hand column */
-  .about-grid {
-    grid-template-columns: minmax(0, 1fr) 52mm !important;
-    column-gap: 8mm !important;
-    align-items: start;
-  }
-  /* The grid row must be free to split across pages, or the whole story jumps to the next one */
-  .about-grid > figure {
-    position: static !important;
-    break-inside: auto;
-  }
-  .about-grid blockquote {
-    margin-top: 5mm !important;
-    margin-bottom: 5mm !important;
-    padding-top: 4mm !important;
-    padding-bottom: 4mm !important;
-  }
-
-  /* Keep the lead essay and each target-employer notice in one piece */
-  .lead-story,
-  #trajectory-crossroads .grid > div {
-    break-inside: avoid;
+    background-color: var(--c-solid) !important;
   }
 }
 
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--c-canvas);
+}
+
+body {
+  margin: 0;
+  background-color: var(--c-canvas);
+  color: var(--c-fg);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background-color: var(--c-accent);
+  color: var(--c-canvas);
+}
+
+/* Base layer, so utilities such as outline-none still win */
+@layer base {
+  :focus-visible {
+    outline: 1px solid var(--c-accent);
+    outline-offset: 2px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+/* The shell's centre viewport: the only thing on the page that scrolls */
+.viewport {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-line) transparent;
+}
+.viewport::-webkit-scrollbar {
+  width: 9px;
+}
+.viewport::-webkit-scrollbar-track {
+  background: transparent;
+}
+.viewport::-webkit-scrollbar-thumb {
+  background-color: var(--c-line);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+.viewport::-webkit-scrollbar-thumb:hover {
+  background-color: var(--c-muted);
+}
+
+/* Long-form reading: generous leading, calm measure */
+.prose-body {
+  max-width: 64ch;
+  font-size: 15px;
+  line-height: 1.82;
+  color: var(--c-body);
+  text-wrap: pretty;
+}
+.prose-body > p + p {
+  margin-top: 1.15em;
+}
+html[lang='ja'] .prose-body {
+  line-height: 1.9;
+  letter-spacing: 0.02em;
+}
+
+/* Path bar on small screens: scrolls sideways instead of wrapping */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Dotted leader between a label and its figure */
+.leader {
+  flex: 1;
+  min-width: 1rem;
+  margin: 0 0.5rem;
+  border-bottom: 1px dotted var(--c-line);
+  transform: translateY(-0.3em);
+}
+
+/* Tentative roadmap entries sit behind a light fog that lifts on hover or focus */
+.fogged {
+  filter: blur(2px);
+  opacity: 0.55;
+  transition:
+    filter 180ms ease-out,
+    opacity 180ms ease-out;
+}
+.fogged:hover,
+.fogged:focus-visible,
+.fogged:focus-within {
+  filter: none;
+  opacity: 1;
+}
+
+/* Live marker for the current trajectory entry: a lamp that breathes */
+.live-dot {
+  animation: live-dot 2.4s ease-in-out infinite;
+}
+@keyframes live-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fogged,
+  .photo img,
+  .photo .veil,
+  .photo .vignette {
+    transition: none;
+  }
+  .animate-fade-in,
+  .live-dot {
+    animation: none;
+  }
+}
