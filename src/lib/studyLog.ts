@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 import type { Language } from '../data/translations'
 
 /*
- * Study log feed (typbox). Fetched once per page load and shared by every consumer
- * (masthead ear, front page, Study Log section) through a module-level promise.
+ * Study log feed (typbox). Fetched once per page load and shared by every consumer (the root
+ * palette, search and the study-log view) through a module-level promise. The response comes from
+ * another service, so it is validated entry by entry before anything renders it.
  */
 
 const FEED_URL = 'https://typbox-dev.onrender.com/api/portfolio/feed/'
@@ -111,12 +112,50 @@ export function groupByDay(entries: StudyLogEntry[]): DayGroup[] {
 
 let feedPromise: Promise<FeedState> | null = null
 
+const FEED_TIMEOUT_MS = 10_000
+const isString = (v: unknown): v is string => typeof v === 'string'
+
+/** Keeps only well-formed entries; anything else in the payload is dropped rather than trusted. */
+export function parseFeed(data: unknown): StudyLogEntry[] {
+  if (!Array.isArray(data)) throw new Error('Feed is not a list')
+  return data.flatMap((raw): StudyLogEntry[] => {
+    if (!raw || typeof raw !== 'object') return []
+    const e = raw as Record<string, unknown>
+    const c = e.category as Record<string, unknown> | null | undefined
+    const minutes = e.duration_minutes
+    if (
+      typeof e.id !== 'number' ||
+      !isString(e.date) ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(e.date) ||
+      typeof minutes !== 'number' ||
+      !Number.isFinite(minutes) ||
+      minutes < 0 ||
+      minutes > 24 * 60 ||
+      !c ||
+      typeof c !== 'object' ||
+      !isString(c.code) ||
+      !isString(c.name)
+    )
+      return []
+    return [
+      {
+        id: e.id,
+        date: e.date,
+        duration_minutes: Math.round(minutes),
+        topic: isString(e.topic) ? e.topic : '',
+        category: { code: c.code, name: c.name, color: isString(c.color) ? c.color : '' },
+      },
+    ]
+  })
+}
+
 function loadFeed(): Promise<FeedState> {
-  feedPromise ??= fetch(FEED_URL)
+  feedPromise ??= fetch(FEED_URL, { signal: AbortSignal.timeout(FEED_TIMEOUT_MS), credentials: 'omit' })
     .then((res) => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      return res.json() as Promise<StudyLogEntry[]>
+      return res.json()
     })
+    .then(parseFeed)
     .then((entries): FeedState => ({ status: 'ready', entries, fetchedAt: new Date() }))
     .catch((err: unknown): FeedState => {
       console.error('Study log feed failed:', err)

@@ -54,8 +54,6 @@ export interface CourseItem {
   verification?: string
 }
 
-export type ProjectImageKey = 'typbox' | 'talonbox' | 'warbox' | 'cubeAlgs' | 'checkmatebox' | 'teachloop'
-
 export interface ProjectItem {
   id: string
   title: string
@@ -67,7 +65,6 @@ export interface ProjectItem {
   description: string
   /** Spec table: one row per layer, e.g. { label: 'Frontend', value: 'React · TypeScript' } */
   stack: { label: string; value: string }[]
-  imageKey: ProjectImageKey
   githubUrl: string
   /** Live deployment, when there is one */
   demoUrl?: string
@@ -664,7 +661,6 @@ export const projectsData: Record<Language, ProjectItem[]> = {
         { label: 'Database', value: 'PostgreSQL' },
         { label: 'Hosting', value: 'Render' },
       ],
-      imageKey: 'typbox',
       githubUrl: 'https://github.com/rikuto-mikado/typbox-dev',
       demoUrl: 'https://typbox.me',
     },
@@ -681,7 +677,6 @@ export const projectsData: Record<Language, ProjectItem[]> = {
         { label: 'Testing', value: 'Vitest · Playwright' },
         { label: 'Hosting', value: 'Render' },
       ],
-      imageKey: 'talonbox',
       githubUrl: 'https://github.com/rikuto-mikado/deck-hub',
       demoUrl: 'https://deck-hub.onrender.com/#/',
     },
@@ -697,7 +692,6 @@ export const projectsData: Record<Language, ProjectItem[]> = {
         { label: 'Backend', value: 'Django 5.2 · Django REST Framework' },
         { label: 'Database', value: 'PostgreSQL' },
       ],
-      imageKey: 'warbox',
       githubUrl: 'https://github.com/rikuto-mikado/web-rts-engine',
     },
     {
@@ -712,7 +706,6 @@ export const projectsData: Record<Language, ProjectItem[]> = {
         { label: '3D', value: 'Three.js · React Three Fiber · drei' },
         { label: 'Testing', value: 'Vitest' },
       ],
-      imageKey: 'cubeAlgs',
       githubUrl: 'https://github.com/rikuto-mikado/cube-algs',
       demoUrl: 'https://cube-algs.onrender.com',
     },
@@ -728,7 +721,6 @@ export const projectsData: Record<Language, ProjectItem[]> = {
         { label: 'Chess Logic', value: 'chess.js' },
         { label: 'Testing', value: 'Vitest · Testing Library' },
       ],
-      imageKey: 'checkmatebox',
       githubUrl: 'https://github.com/rikuto-mikado/chess-playbook',
       demoUrl: 'https://chess-playbook.onrender.com',
     },
@@ -744,7 +736,6 @@ export const projectsData: Record<Language, ProjectItem[]> = {
         { label: 'Backend', value: 'Django 5 · Django Channels (WebSocket) · Daphne' },
         { label: 'Hosting', value: 'Render' },
       ],
-      imageKey: 'teachloop',
       githubUrl: 'https://github.com/rikuto-mikado/teachloop_dev',
       demoUrl: 'https://teachloop-dev-frontend.onrender.com',
     },
@@ -763,7 +754,6 @@ export const projectsData: Record<Language, ProjectItem[]> = {
         { label: 'データベース', value: 'PostgreSQL' },
         { label: 'ホスティング', value: 'Render' },
       ],
-      imageKey: 'typbox',
       githubUrl: 'https://github.com/rikuto-mikado/typbox-dev',
       demoUrl: 'https://typbox.me',
     },
@@ -780,7 +770,6 @@ export const projectsData: Record<Language, ProjectItem[]> = {
         { label: 'テスト', value: 'Vitest · Playwright' },
         { label: 'ホスティング', value: 'Render' },
       ],
-      imageKey: 'talonbox',
       githubUrl: 'https://github.com/rikuto-mikado/deck-hub',
       demoUrl: 'https://deck-hub.onrender.com/#/',
     },
@@ -796,7 +785,6 @@ export const projectsData: Record<Language, ProjectItem[]> = {
         { label: 'バックエンド', value: 'Django 5.2 · Django REST Framework' },
         { label: 'データベース', value: 'PostgreSQL' },
       ],
-      imageKey: 'warbox',
       githubUrl: 'https://github.com/rikuto-mikado/web-rts-engine',
     },
     {
@@ -811,7 +799,6 @@ export const projectsData: Record<Language, ProjectItem[]> = {
         { label: '3D描画', value: 'Three.js · React Three Fiber · drei' },
         { label: 'テスト', value: 'Vitest' },
       ],
-      imageKey: 'cubeAlgs',
       githubUrl: 'https://github.com/rikuto-mikado/cube-algs',
       demoUrl: 'https://cube-algs.onrender.com',
     },
@@ -827,7 +814,6 @@ export const projectsData: Record<Language, ProjectItem[]> = {
         { label: 'チェスロジック', value: 'chess.js' },
         { label: 'テスト', value: 'Vitest · Testing Library' },
       ],
-      imageKey: 'checkmatebox',
       githubUrl: 'https://github.com/rikuto-mikado/chess-playbook',
       demoUrl: 'https://chess-playbook.onrender.com',
     },
@@ -843,7 +829,6 @@ export const projectsData: Record<Language, ProjectItem[]> = {
         { label: 'バックエンド', value: 'Django 5 · Django Channels (WebSocket) · Daphne' },
         { label: 'ホスティング', value: 'Render' },
       ],
-      imageKey: 'teachloop',
       githubUrl: 'https://github.com/rikuto-mikado/teachloop_dev',
       demoUrl: 'https://teachloop-dev-frontend.onrender.com',
     },
