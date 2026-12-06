@@ -27,7 +27,6 @@ export interface CrossroadsRoute {
 }
 
 export type CertImageKey =
-  | 'highschool'
   | 'pythonBootcamp'
   | 'fullstackWeb'
   | 'pythonMega'
@@ -486,18 +485,6 @@ export const crossroadsRoutesData: Record<Language, CrossroadsRoute[]> = {
 export const coursesData: Record<Language, CourseItem[]> = {
   en: [
     {
-      kind: 'diploma',
-      title: 'High School Diploma',
-      instructor: 'Penn Foster High School',
-      hours: 'Diploma',
-      platform: 'Penn Foster',
-      date: 'Feb 2025',
-      category: 'Academic Credential',
-      note: 'Completed the full course of study prescribed by Penn Foster High School; diploma awarded in Nashville, Tennessee.',
-      imageKey: 'highschool',
-      verification: 'Verified Diploma · Nashville, TN',
-    },
-    {
       title: 'The Complete Python Bootcamp From Zero to Hero',
       instructor: 'Jose Portilla',
       hours: '22 hrs',
@@ -565,18 +552,6 @@ export const coursesData: Record<Language, CourseItem[]> = {
     },
   ],
   ja: [
-    {
-      kind: 'diploma',
-      title: '高等学校卒業証書（High School Diploma）',
-      instructor: 'Penn Foster High School',
-      hours: '卒業証書',
-      platform: 'Penn Foster',
-      date: '2025年2月',
-      category: '学歴・卒業資格',
-      note: 'Penn Foster High School の所定の課程をすべて修了し、米国テネシー州ナッシュビルにて卒業証書を授与。',
-      imageKey: 'highschool',
-      verification: '認証済み卒業証書 · 米国テネシー州ナッシュビル',
-    },
     {
       title: 'The Complete Python Bootcamp From Zero to Hero',
       instructor: 'Jose Portilla',

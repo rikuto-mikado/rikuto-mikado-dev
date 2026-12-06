@@ -1,12 +1,17 @@
 import { useEffect, useRef } from 'react'
 
 /*
- * Outer canvas: a luminous field of layered harmonic wave lines in three depth tiers.
- *   back  — 0.75px, faint, slow drift
- *   mid   — 1px, crisp, organic phase shift
- *   front — 1.5px, bright, with a soft white glow
+ * Outer canvas: the mobile wave field at desktop scale, with the same seven lines as the mobile
+ * band (back · front · mid · front · mid · front · back, top → bottom) in evenly spaced lanes from the
+ * top edge to the bottom edge. Each line sweeps with its own wavelength, phase and drift (neighbours
+ * drift in opposite directions), so they weave and cross instead of running in parallel. Sweeps are
+ * sized in px (one reference lane = 37px), not by the lane, so the waves keep their shape at any
+ * window height.
+ *   back  — 0.85px, quiet; frames the field top and bottom
+ *   mid   — 1px, crisp
+ *   front — 1.5px, bright, with a soft glow; three lines sweep wider
  * Pure monochrome: dark mode draws zinc → silver → white; light mode draws graphite → charcoal →
- * ink. No hue anywhere.
+ * ink. No hue anywhere. Only the front tier uses shadowBlur.
  * The pointer (lerped for inertia) bends nearby lines away with a gentle ripple. Reduced motion
  * draws one still composition.
  * Desktop only: on mobile the device screen is the shell, so the canvas is hidden and idle.
@@ -16,40 +21,70 @@ type Tier = 'back' | 'mid' | 'front'
 
 interface Wave {
   tier: Tier
-  base: number // vertical centre, fraction of height
-  amp: [number, number, number] // fractions of height
-  freq: [number, number, number] // cycles across the width
-  speed: [number, number, number] // radians per second
-  phase: number
+  base: number // px
+  amp: number // px, primary sweep
+  ripple: number // px, secondary ripple
+  k: [number, number] // radians per px (primary, secondary)
+  speed: [number, number] // radians per second (sign = drift direction)
+  phase: [number, number]
+  breath: number // phase of the slow alpha breathing
 }
 
-const WAVES: Wave[] = [
-  // Back tier
-  { tier: 'back', base: 0.22, amp: [0.05, 0.018, 0.008], freq: [0.45, 1.3, 3.1], speed: [0.05, -0.07, 0.11], phase: 0.3 },
-  { tier: 'back', base: 0.4, amp: [0.07, 0.02, 0.01], freq: [0.35, 1.1, 2.6], speed: [-0.04, 0.06, -0.1], phase: 1.9 },
-  { tier: 'back', base: 0.63, amp: [0.06, 0.022, 0.009], freq: [0.5, 1.5, 2.9], speed: [0.045, -0.05, 0.12], phase: 3.6 },
-  { tier: 'back', base: 0.82, amp: [0.05, 0.015, 0.008], freq: [0.4, 1.2, 3.4], speed: [-0.035, 0.08, -0.09], phase: 5.1 },
-  // Mid tier
-  { tier: 'mid', base: 0.33, amp: [0.08, 0.025, 0.01], freq: [0.55, 1.4, 2.7], speed: [0.08, -0.11, 0.17], phase: 0.9 },
-  { tier: 'mid', base: 0.55, amp: [0.09, 0.03, 0.012], freq: [0.42, 1.25, 3.0], speed: [-0.07, 0.1, -0.15], phase: 2.7 },
-  { tier: 'mid', base: 0.72, amp: [0.07, 0.025, 0.01], freq: [0.6, 1.6, 2.5], speed: [0.065, -0.09, 0.14], phase: 4.4 },
-  // Front hero tier
-  { tier: 'front', base: 0.47, amp: [0.1, 0.03, 0.012], freq: [0.38, 1.05, 2.4], speed: [0.11, -0.14, 0.2], phase: 1.3 },
-  { tier: 'front', base: 0.52, amp: [0.11, 0.028, 0.01], freq: [0.34, 0.95, 2.2], speed: [-0.1, 0.13, -0.18], phase: 3.2 },
-  { tier: 'front', base: 0.58, amp: [0.09, 0.032, 0.014], freq: [0.4, 1.15, 2.6], speed: [0.09, -0.12, 0.22], phase: 5.6 },
-]
+/** The seven lines, top → bottom: the same count and tier order as the mobile band */
+const TIERS: Tier[] = ['back', 'front', 'mid', 'front', 'mid', 'front', 'back']
+/** Reference lane (px) that sweeps and ripples are measured in */
+const UNIT = 37
 
-const STYLE: Record<Tier, { width: number; dark: [number, number]; light: [number, number]; push: number }> = {
-  back: { width: 0.75, dark: [0.12, 0.18], light: [0.1, 0.15], push: 0.45 },
-  mid: { width: 1, dark: [0.28, 0.42], light: [0.22, 0.32], push: 0.75 },
-  front: { width: 1.5, dark: [0.65, 0.85], light: [0.5, 0.68], push: 1 },
+const STYLE: Record<Tier, { width: number; dark: [number, number]; light: [number, number]; push: number; paint: number }> = {
+  back: { width: 0.85, dark: [0.2, 0.3], light: [0.1, 0.16], push: 0.45, paint: 0 },
+  mid: { width: 1, dark: [0.26, 0.38], light: [0.14, 0.22], push: 0.75, paint: 1 },
+  front: { width: 1.5, dark: [0.62, 0.82], light: [0.44, 0.6], push: 1, paint: 2 },
 }
 
+/** Per tier: primary wavelength (px), sweep (lanes) and drift speed (rad/s), each as [min, max] */
+const SHAPE: Record<Tier, { wave: [number, number]; sweep: [number, number]; speed: [number, number] }> = {
+  back: { wave: [380, 900], sweep: [1.2, 1.8], speed: [0.1, 0.2] },
+  mid: { wave: [520, 1100], sweep: [1.5, 2.2], speed: [0.14, 0.26] },
+  front: { wave: [900, 1500], sweep: [2.6, 3.4], speed: [0.16, 0.3] },
+}
 
 const TAU = Math.PI * 2
 const STEP = 5 // px between samples
 const RADIUS = 170 // cursor influence (px)
 const PUSH = 42 // max displacement (px)
+
+/** Deterministic 0–1 noise, so the field is the same composition on every load */
+function noise(i: number, k: number) {
+  const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453
+  return x - Math.floor(x)
+}
+
+const lerp = ([lo, hi]: [number, number], f: number) => lo + (hi - lo) * f
+
+/** Spread the seven lines over the height in evenly spaced lanes, painted back → front */
+function layout(height: number): Wave[] {
+  const lane = height / TIERS.length
+  const waves: Wave[] = TIERS.map((tier, i) => {
+    const r = (k: number) => noise(i, k)
+    const shape = SHAPE[tier]
+    const base = lane * (i + 0.5)
+    const ripple = UNIT * lerp([0.25, 0.4], r(1))
+    // Outer lanes may run off the viewport edge a little, but never sweep wildly past it
+    const room = Math.min(base, height - base) + UNIT
+    const drift = i % 2 ? 1 : -1
+    return {
+      tier,
+      base,
+      ripple,
+      amp: Math.min(UNIT * lerp(shape.sweep, r(2)), room),
+      k: [TAU / lerp(shape.wave, r(3)), TAU / lerp([160, 340], r(4))],
+      speed: [drift * lerp(shape.speed, r(5)), -drift * lerp([0.25, 0.45], r(6))],
+      phase: [r(7) * TAU, r(8) * TAU],
+      breath: r(9) * TAU,
+    }
+  })
+  return waves.sort((a, b) => STYLE[a.tier].paint - STYLE[b.tier].paint)
+}
 
 type RGB = [number, number, number]
 
@@ -73,20 +108,20 @@ export default function AmbientCanvas({ isDark }: { isDark: boolean }) {
 
     const desktop = window.matchMedia('(min-width: 768px)')
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-    // Dark: zinc at the back, silver mid, pure white in front. Light: graphite, charcoal, ink.
-    const backInk: RGB = hexToRgb(isDark ? '#71717a' : '#52525b')
+    // Dark: light zinc at the back (bright enough to read on obsidian), silver mid, pure white in
+    // front. Light: graphite, charcoal, ink.
+    const backInk: RGB = hexToRgb(isDark ? '#a1a1aa' : '#52525b')
     const ink: RGB = hexToRgb(isDark ? '#d4d4d8' : '#27272a')
-    const midInk: RGB = ink
     const frontInk: RGB = hexToRgb(isDark ? '#ffffff' : '#141416')
     const glow: RGB = isDark ? hexToRgb('#ffffff') : ink
     const pointer = pointerRef.current
-    const waves = WAVES.map((wave, index) => ({ wave, index }))
     // Begin mid-drift rather than at phase zero
     if (!startRef.current) startRef.current = performance.now() - 40_000
 
     let width = 0
     let height = 0
     let raf = 0
+    let waves: Wave[] = []
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -95,6 +130,7 @@ export default function AmbientCanvas({ isDark }: { isDark: boolean }) {
       canvas.width = Math.round(width * dpr)
       canvas.height = Math.round(height * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      waves = layout(height)
     }
 
     const draw = (now: number, still: boolean) => {
@@ -111,14 +147,13 @@ export default function AmbientCanvas({ isDark }: { isDark: boolean }) {
       ctx.lineCap = 'round'
       ctx.lineJoin = 'round'
 
-      waves.forEach(({ wave, index: wi }) => {
+      waves.forEach((wave, wi) => {
         const style = STYLE[wave.tier]
         const [lo, hi] = isDark ? style.dark : style.light
         // Alpha breathes slowly within the tier's range
-        const isFront = wave.tier === 'front'
-        const alpha = Math.min(1, lo + (hi - lo) * (0.5 + 0.5 * Math.sin(t * 0.25 + wave.phase * 2)))
+        const alpha = lo + (hi - lo) * (0.5 + 0.5 * Math.sin(t * 0.25 + wave.breath))
 
-        if (isFront) {
+        if (wave.tier === 'front') {
           const gradient = ctx.createLinearGradient(0, 0, width, 0)
           gradient.addColorStop(0, rgba(ink, alpha * 0.55))
           gradient.addColorStop(0.45, rgba(frontInk, alpha))
@@ -127,17 +162,17 @@ export default function AmbientCanvas({ isDark }: { isDark: boolean }) {
           ctx.shadowColor = rgba(glow, isDark ? 0.7 : 0.3)
           ctx.shadowBlur = isDark ? 12 : 6
         } else {
-          ctx.strokeStyle = rgba(wave.tier === 'back' ? backInk : midInk, alpha)
+          ctx.strokeStyle = rgba(wave.tier === 'mid' ? ink : backInk, alpha)
           ctx.shadowBlur = 0
         }
         ctx.lineWidth = style.width
 
         ctx.beginPath()
         for (let x = -STEP; x <= width + STEP; x += STEP) {
-          const w = x / width
-          let y = wave.base
-          for (let h = 0; h < 3; h++) y += wave.amp[h] * Math.sin(TAU * w * wave.freq[h] + t * wave.speed[h] + wave.phase * (h + 1))
-          y *= height
+          let y =
+            wave.base +
+            wave.amp * Math.sin(wave.k[0] * x + t * wave.speed[0] + wave.phase[0]) +
+            wave.ripple * Math.sin(wave.k[1] * x + t * wave.speed[1] + wave.phase[1])
 
           if (presence > 0.001) {
             const dx = x - pointer.x

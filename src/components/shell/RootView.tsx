@@ -70,9 +70,9 @@ export default function RootView(props: RootViewProps) {
         </div>
       </header>
 
-      {/* Mobile: a restrained wave divider between identity and navigation */}
-      <div aria-hidden="true" className="mt-8 md:hidden">
-        <WaveStrip />
+      {/* Mobile: a full-bleed wave field taking all the space left between identity and navigation */}
+      <div className="-mx-5 mt-8 flex min-h-12 flex-1 flex-col md:hidden">
+        <WaveStrip className="min-h-12 flex-1" />
       </div>
 
       {/* Pillars */}
